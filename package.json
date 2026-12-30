@@ -1,0 +1,24 @@
+{
+  "name": "tiny-tide-3",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Small boat, big pull.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "artwork": "node scripts/artwork.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1"
+  },
+  "devDependencies": {
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3"
+  }
+}

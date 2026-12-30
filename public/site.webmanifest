@@ -1,0 +1,15 @@
+{
+  "name": "Tiny Tide 3",
+  "short_name": "Tiny Tide 3",
+  "description": "Small boat, big pull.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f4254",
+  "theme_color": "#0f4254",
+  "icons": [
+    { "src": "assets/ui/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/ui/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
