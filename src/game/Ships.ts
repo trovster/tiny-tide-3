@@ -1,5 +1,5 @@
 import { Group } from 'three'
-import { body, DECK, outline, scaled, solid } from '../sea/Fleet'
+import { body, DECK, outline, ring, scaled, solid } from '../sea/Fleet'
 import { CREAM, DARK, GLASS, RED, WHITE, YELLOW } from '../sea/Scenery'
 import { Batch, seeded, shade } from '../sea/Shapes'
 import type { Colour, Place } from '../sea/Shapes'
@@ -21,11 +21,11 @@ export function tug() {
   b.cylinder(WHITE, 0.08, 2.4, { x: 0.8, y: y + 3, z: 0.9 }, 6).box(WHITE, 1.3, 0.1, 0.22, { x: -0.4, y: y + 3.4, z: 1.6, ry: 0.5 }).cylinder(YELLOW, 0.2, 0.3, { x: 0.8, y: y + 5.3, z: 0.9 }, 8)
   // The hook, a coil of rope and a winch.
   b.box(YELLOW, 1, 0.9, 0.7, { y, z: -1.9 }).cylinder(DARK, 0.2, 0.5, { y: y + 0.6, z: -2 }, 8).cylinder(0xe9dfc6, 0.5, 0.22, { x: -1.1, y, z: -3.6 }, 11).cylinder(0xe9dfc6, 0.36, 0.2, { x: -1.1, y: y + 0.22, z: -3.6 }, 11).cylinder(DARK, 0.2, 0.55, { y: y + 0.3, z: 4.3 }, 8)
-  for (const s of [-1, 1]) { b.box(CREAM, 0.06, 0.22, 8.6, { x: s * 2.47, y: y - 0.12, z: -0.7 }); b.cylinder(0xe5772e, 0.42, 0.12, { x: s * 1.53 - (s > 0 ? 0 : 0.12), y: y + 0.6, z: 0.4, rz: -Math.PI / 2 }, 12) }
+  for (const s of [-1, 1]) { b.box(CREAM, 0.1, 0.22, 8.6, { x: s * 2.45, y: y - 0.12, z: -0.7 }); b.cylinder(0xe5772e, 0.42, 0.12, { x: s * 1.53 - (s > 0 ? 0 : 0.12), y: y + 0.6, z: 0.4, rz: -Math.PI / 2 }, 12) }
   // Tyres with red middles.
-  const tyre = (place: Place) => b.cylinder(DARK, 0.6, 0.36, place, 12).cylinder(RED, 0.26, 0.4, place, 10)
-  for (const s of [-1, 1]) for (const z of [-4, -2.3, -0.6, 1.1, 2.7]) tyre({ x: s * (z > 2 ? 2.4 : 2.62) - 0.18, y: y - 0.4, z, rz: -Math.PI / 2 })
-  for (const [x, z, a] of [[1.65, 4.35, 0.75], [-1.65, 4.35, -0.75], [0.55, 5.3, 0.25], [-0.55, 5.3, -0.25]]) tyre({ x: x - Math.sin(a) * 0.1, y: y - 0.35, z: z - Math.cos(a) * 0.1, ry: a, rx: Math.PI / 2 })
+  const tyre = (place: Place) => ring(b, DARK, 0.6, 0.36, RED, 0.26, place)
+  for (const s of [-1, 1]) for (const z of [-4, -2.3, -0.6, 1.1, 2.7]) tyre({ x: s * (z > 2 ? 2.4 : 2.62), y: y - 0.4, z, rz: -Math.PI / 2 })
+  for (const [x, z, a] of [[1.65, 4.35, 0.75], [-1.65, 4.35, -0.75], [0.55, 5.3, 0.25], [-0.55, 5.3, -0.25]]) tyre({ x: x + Math.sin(a) * 0.08, y: y - 0.35, z: z + Math.cos(a) * 0.08, ry: a, rx: Math.PI / 2 })
   return b
 }
 
@@ -84,7 +84,7 @@ function liner() {
   for (const [x, z, c] of [[-0.8, 7, 0], [1.6, 10, 1], [-1.8, 10.4, 2]]) b.cylinder([0xe98a7a, YELLOW, 0x74b98a][c], 0.7, 0.24, { x, y: top + 0.38, z }, 11).blob(SKIN[c], 0.24, { x, y: top + 0.75, z })
   // A helipad on the bow, a tennis court, and two funnels.
   b.disc(0x3b6f8a, 3.2, 0, 29.5, y + 0.62, 20).disc(0xffffff, 2.7, 0, 29.5, y + 0.64, 20).disc(0x3b6f8a, 2.4, 0, 29.5, y + 0.66, 20).box(0xffffff, 0.4, 0.02, 2, { x: -0.7, y: y + 0.68, z: 29.5 }).box(0xffffff, 0.4, 0.02, 2, { x: 0.7, y: y + 0.68, z: 29.5 }).box(0xffffff, 1.2, 0.02, 0.4, { y: y + 0.68, z: 29.5 })
-  b.box(0x3f8f6a, 6.4, 0.08, 9, { y: top, z: -19 }).box(0xb5533f, 5, 0.1, 7.4, { y: top, z: -19 }).box(WHITE, 5, 0.12, 0.12, { y: top, z: -19 }).box(0xffffff, 6, 0.8, 0.06, { y: top, z: -19 })
+  b.box(0x3f8f6a, 6.4, 0.08, 9, { y: top, z: -19 }).box(0xb5533f, 5, 0.1, 7.4, { y: top, z: -19 }).box(WHITE, 4.96, 0.12, 0.12, { y: top, z: -19 }).box(0xffffff, 6, 0.8, 0.06, { y: top, z: -19 })
   for (const z of [-7, -12.4]) b.prism(RED, scaled(outline(3.4, 4.6, 0.8), 1), 4.4, { y: top, z }, 0.86, DARK).prism(WHITE, scaled(outline(3.44, 4.64, 0.8), 0.95), 0.8, { y: top + 2.4, z }, 0.98)
   b.cylinder(WHITE, 0.16, 5, { y: top, z: 17 }, 7).box(WHITE, 3, 0.2, 0.4, { y: top + 3.4, z: 17, ry: 0.4 }).cylinder(DARK, 0.3, 0.7, { y: y + 0.6, z: l / 2 - 1.8 }, 8).cylinder(DARK, 0.3, 0.7, { y: y + 0.6, z: -l / 2 + 1 }, 8)
   return b

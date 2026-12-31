@@ -41,22 +41,23 @@ export class Puffs {
 export function glow(w: number, h: number, colour: number, level: (u: number, v: number) => number) {
   const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d')!, image = ctx.createImageData(w, h)
   canvas.width = w; canvas.height = h
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = level((x + 0.5) / w, (y + 0.5) / h) * 255; image.data.set([v, v, v, 255], (y * w + x) * 4) }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = Math.min(1, level((x + 0.5) / w, (y + 0.5) / h)) ** (1 / 2.2) * 255; image.data.set([v, v, v, 255], (y * w + x) * 4) }
   ctx.putImageData(image, 0, 0)
-  return new MeshBasicMaterial({ map: new CanvasTexture(canvas), color: colour, transparent: true, blending: AdditiveBlending, depthWrite: false })
+  const map = new CanvasTexture(canvas); map.colorSpace = SRGBColorSpace // most of the steps go to the faint end, so that it fades without rings
+  return new MeshBasicMaterial({ map, color: colour, transparent: true, blending: AdditiveBlending, depthWrite: false })
 }
 /** A round pool of light. */
 export const pool = (colour: number) => glow(128, 128, colour, (u, v) => 0.8 * Math.max(0, 1 - Math.hypot(u - 0.5, v - 0.5) * 2) ** 1.8)
 /** A searchlight on the water ahead of a boat. */
 export function searchlight(reach = 34) {
-  const material = glow(128, 256, 0xffe2a4, (u, v) => { const far = 1 - v, across = Math.abs(u - 0.5) / (0.03 + far * 0.24); return Math.min(1, 0.62 * Math.exp(-across * across) * (1 - far) ** 1.3 * Math.min(1, far * 8)) })
+  const material = glow(128, 256, 0xffe2a4, (u, v) => { const far = 1 - v, across = Math.abs(u - 0.5) / (0.03 + far * 0.24); return Math.min(1, 0.62 * Math.exp(-across * across) * (1 - (u * 2 - 1) ** 2) ** 2 * (1 - far) ** 1.3 * Math.min(1, far * 8)) })
   const m = new Mesh(new PlaneGeometry(reach * 0.8, reach).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(0, 0.14, reach / 2 + 3), material)
   m.renderOrder = 4
   return m
 }
 /** The lighthouse's beam: a long fan of light that sweeps round, and a shorter one behind it. */
 export function beam(at: { x: number; z: number }) {
-  const L = 170, m = glow(128, 256, 0xffeebb, (u, v) => { const far = Math.abs(v - 0.5) * 2, a = Math.abs(u - 0.5) / (0.015 + far * 0.32); return (v > 0.5 ? 0.5 : 1) * 0.34 * Math.exp(-a * a * 1.6) * (1 - far) ** 0.7 })
+  const L = 170, m = glow(128, 256, 0xffeebb, (u, v) => { const far = Math.abs(v - 0.5) * 2, a = Math.abs(u - 0.5) / (0.015 + far * 0.32); return (v > 0.5 ? 0.5 : 1) * 0.42 * Math.exp(-a * a * 1.6) * (1 - far) ** 1.6 * (1 - (u * 2 - 1) ** 2) ** 2 }) // all gone by the edges, or they show
   m.depthTest = false
   const mesh = new Mesh(new PlaneGeometry(90, L * 2).rotateX(-Math.PI / 2), m)
   mesh.position.set(at.x, 0.2, at.z); mesh.renderOrder = 5
@@ -76,7 +77,7 @@ export function words(text: string, colour: string, width: number, x: number, z:
 
 /** The buoy on the logo, floating at y = 0. */
 export function buoy(b: Batch, top: Colour = YELLOW, float: Colour = RED) {
-  b.cylinder(float, 0.92, 0.72, { y: -0.3 }, 12, 1.12).cylinder(CREAM, 1.13, 0.3, { y: 0.12 }, 12, 1.13).cylinder(float, 1.1, 0.26, { y: 0.42 }, 12, 0.72)
+  b.cylinder(float, 0.92, 0.7, { y: -0.3 }, 12, 1.12).cylinder(CREAM, 1.13, 0.3, { y: 0.12 }, 12, 1.13).cylinder(float, 1.1, 0.26, { y: 0.42 }, 12, 0.72)
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, c = Math.cos(a), z = Math.sin(a); b.box(DARK, 0.1, 1.9, 0.1, { x: c * 0.42, y: 0.62, z: z * 0.42, rz: c * 0.17, rx: -z * 0.17 }) }
   return b.box(DARK, 0.7, 0.08, 0.08, { y: 1.35 }).box(DARK, 0.08, 0.08, 0.7, { y: 1.35 }).box(top, 0.62, 0.6, 0.62, { y: 2.35 }).box(DARK, 0.68, 0.08, 0.68, { y: 2.3 }).cone(top, 0.4, 0.34, { y: 2.95 }, 8)
 }
